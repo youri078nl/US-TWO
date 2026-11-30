@@ -1,5 +1,5 @@
 const CONFIG = Object.freeze({
-  version: '1.0.0-rc.1',
+  version: '1.0.0-rc.2',
   url: 'https://vuigivzwkxelsisbjjlk.supabase.co',
   publishableKey: 'sb_publishable_BVJP4ggWOXgt8SXVTXof8Q_yGcoqmX7',
   refreshMs: 20000,
@@ -48,12 +48,12 @@ async function request(url, opts={}) {
 }
 function saveSession(obj) {
   if(!obj||typeof obj.access_token!=='string'||typeof obj.refresh_token!=='string')throw new Error('Ongeldig loginantwoord.');
-  if(state.session?.user?.id&&obj.user?.id&&state.session.user.id!==obj.user.id){secretMissionRequestSeq++;const secretPanel=$('us-two-my-secret-missions');if(secretPanel)secretPanel.textContent='Geheime missies laden voor het nieuwe account.';authGeneration++;state.dashboard=null;state.questCalendar=[];state.lastSyncAt=null;state.syncError=false;}
+  if(state.session?.user?.id&&obj.user?.id&&state.session.user.id!==obj.user.id){clearDateDrafts();secretMissionRequestSeq++;const secretPanel=$('us-two-my-secret-missions');if(secretPanel)secretPanel.textContent='Geheime missies laden voor het nieuwe account.';authGeneration++;state.dashboard=null;state.questCalendar=[];state.lastSyncAt=null;state.syncError=false;}
   state.session={access_token:obj.access_token,refresh_token:obj.refresh_token,expires_at:Math.floor(Date.now()/1000)+(Number(obj.expires_in)||3600),user:obj.user||state.session?.user||null};
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state.session));
   window.dispatchEvent(new Event('us-two-session-updated'));
 }
-function clearSession(){secretMissionRequestSeq++;const secretPanel=$('us-two-my-secret-missions');if(secretPanel)secretPanel.textContent='Log in om jouw geheime missies te bekijken.';authGeneration++;refreshPending=null;state.dateRequestId=null;state.dateChangeRequestId=null;state.session=null;state.dashboard=null;state.memories=[];state.memoriesError=false;state.calendarMonth=null;state.calendarSelected=null;state.questCalendar=[];state.lastSyncAt=null;state.syncError=false;state.pairCode='';state.dateEditId=null;localStorage.removeItem(STORAGE_KEY);window.dispatchEvent(new Event('us-two-session-cleared'))}
+function clearSession(){clearDateDrafts();secretMissionRequestSeq++;const secretPanel=$('us-two-my-secret-missions');if(secretPanel)secretPanel.textContent='Log in om jouw geheime missies te bekijken.';authGeneration++;refreshPending=null;state.dateRequestId=null;state.dateChangeRequestId=null;state.session=null;state.dashboard=null;state.memories=[];state.memoriesError=false;state.calendarMonth=null;state.calendarSelected=null;state.questCalendar=[];state.lastSyncAt=null;state.syncError=false;state.pairCode='';state.dateEditId=null;localStorage.removeItem(STORAGE_KEY);window.dispatchEvent(new Event('us-two-session-cleared'))}
 async function freshToken() {
   if(!state.session?.refresh_token)throw new Error('Log opnieuw in.');
   if(refreshPending?.generation===authGeneration)return refreshPending.promise;
@@ -160,6 +160,19 @@ function setTab(tab,view){
   window.dispatchEvent(new CustomEvent('us-two-tab-changed',{detail:{tab,gameView}}));
   window.scrollTo({top:0,behavior:'instant'});
 }
+function clearDateDrafts(){
+  $('custom-date-form')?.reset();
+  $('date-form')?.reset();
+  const note=$('date-form-selected');
+  if(note)note.textContent='Kies een date op het aparte Dates-scherm of vul zelf een activiteit in.';
+}
+function chooseCustomDate(event){
+  event.preventDefault();
+  if(state.working)return;
+  const title=$('custom-date-title').value.trim();
+  if(!title||title.length>120){toast('Vul je eigen date in (maximaal 120 tekens).',true);return;}
+  window.USTwoDateBridge.choose({title,minutes:60,source:'custom'});
+}
 // Read-only date discovery routes; only the existing date form submits invitations.
 window.USTwoDateBridge=Object.freeze({
   open:()=>setTab('discover'),
@@ -198,7 +211,7 @@ window.USTwoDateBridge=Object.freeze({
       renderCalendar();
     }
     updateDateConflictWarning();
-    $('date-form-selected').textContent='Gekozen date: '+picked+'. Controleer datum en tijd; alleen Verzenden maakt een uitnodiging.';
+    $('date-form-selected').textContent=(source==='custom'?'Eigen date: ':'Gekozen date: ')+picked+'. Controleer datum en tijd; alleen Verzenden maakt een uitnodiging.';
     setTab('dates');
     $('date-form').scrollIntoView({behavior:'instant',block:'center'});
     $('date-when').focus({preventScroll:true});
@@ -707,6 +720,7 @@ function bind(){
   });
   $('auth-form').addEventListener('submit',async e=>{e.preventDefault();if(state.working)return;setBusy(true);$('auth-feedback').textContent='';try{await authorize($('auth-email').value.trim(),$('auth-password').value,state.mode==='signup')}catch(err){$('auth-feedback').classList.add('error');$('auth-feedback').textContent=failText(err)}finally{setBusy(false)}});
   $('name-form').addEventListener('submit',async e=>{e.preventDefault();const name=$('profile-name').value.trim();if(!name)return;setBusy(true);try{await rpc('us_save_profile',{p_name:name});state.profileName=name;await syncAll({quiet:true});toast('Naam opgeslagen.')}catch(err){toast(failText(err),true)}finally{setBusy(false)}});
+  $('custom-date-form').addEventListener('submit',chooseCustomDate);
   for(const eventName of ['input','change'])$('date-form').addEventListener(eventName,()=>{state.dateRequestId=null;});
   $('date-when').addEventListener('change',()=>{
     const day=$('date-when').value.slice(0,10);
@@ -725,7 +739,7 @@ function bind(){
     setBusy(true);
     try{
       await rpc('us_propose_date',{p_title:title,p_start_at:when.toISOString(),p_duration_minutes:duration,p_request_id:requestId});
-      state.dateRequestId=null;$('date-form').reset();$('date-form-selected').textContent='';updateDateConflictWarning();
+      state.dateRequestId=null;clearDateDrafts();updateDateConflictWarning();
       const refreshed=await syncAll({quiet:true});
       toast(refreshed?'Uitnodiging verzonden.':'Uitnodiging verzonden; het agendaoverzicht wordt later vernieuwd.',!refreshed);
     }catch(err){toast(failText(err),true)}finally{setBusy(false)}

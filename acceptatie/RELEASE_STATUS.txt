@@ -1,3 +1,6 @@
+US TWO 1.0.0-rc.2 | 2026-11-30
+Custom date form on Discover: own activity (1–120 characters), 60-minute editable default, existing agenda confirmation and partner acceptance. No DB/schema, game or card changes. Unsaved date drafts clear on logout/account switch or successful invitation. Versioned shell updated; CI and physical device acceptance not yet verified.
+
 US TWO 1.0.0-rc.1 | 2026-11-26
 Final bundled acceptance release. Canonical pair-scoped cloud art, in-memory rendering when browser storage is unavailable, safe cached cloud-art fallback, fixed animation world mapping and stale revision guard, original shared pawn, four visible date location shortcuts, retry on board, 5-second active game reads, consistent versioned offline shell. No DB changes or progress reset. Verified previous 0.18.0 CI and Pages success. 258 card files and 240+18 catalog entries observed. New CI checks pending; physical Android/iPhone visual and end-to-end acceptance remains required before labeling final 1.0.0. Main app URL https://youri078nl.github.io/US-TWO/acceptatie/.
 

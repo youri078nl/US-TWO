@@ -21,11 +21,11 @@ test('manifest is installable and points to the same release scope',()=>{
 test('every versioned shell asset exists and is precached under exact URL',()=>{
  const html=read('index.html'),worker=read('service-worker.js');
  const shell=JSON.parse(worker.match(/const SHELL=(\[[^\n]+\]);/)[1]);
- const assets=[...html.matchAll(/(?:src|href)="(\.\/[^"]+\.(?:js|css)\?v=100rc2)"/g)].map(m=>m[1]);
+ const assets=[...html.matchAll(/(?:src|href)="(\.\/[^"]+\.(?:js|css)\?v=100rc3)"/g)].map(m=>m[1]);
  assert.ok(assets.length>=15);
  for(const asset of assets){assert.ok(shell.includes(asset),asset);assert.ok(fs.existsSync(path.join(dir,asset.split('?')[0])),asset);}
  for(const asset of shell)assert.ok(fs.existsSync(path.join(dir,asset.split('?')[0])),asset);
- assert.ok(read('app.js').includes("version: '1.0.0-rc.2'"));assert.ok(worker.includes('v1.0.0-rc.2'));
+ assert.ok(read('app.js').includes("version: '1.0.0-rc.3'"));assert.ok(worker.includes('v1.0.0-rc.3'));
 });
 test('shared board uses server revision, no per-device pawn replacement, and four location shortcuts',()=>{
  const board=read('quest-board.js'),world=read('quest-world-images.js'),html=read('index.html');
@@ -60,4 +60,11 @@ test('custom dates use the existing invitation path, without sending on selectio
  assert.ok(bridge.includes("if(!paired())"));assert.ok(bridge.includes("setTab('dates')"));assert.ok(!bridge.includes('rpc('));
  assert.ok(app.includes("rpc('us_propose_date'"));
  assert.ok(app.includes('clearDateDrafts();updateDateConflictWarning()'));
+});
+
+test('rc3 card selection uses canonical ID and question submission checks displayed revision',()=>{
+ const pilot=read('quest-pilot.js'),deck=read('quest-full-deck.js'),questions=read('quest-questions.js'),html=read('index.html');
+ assert.ok(pilot.includes('artFor?.(c.id)'));assert.ok(deck.includes('c.id===id'));assert.ok(pilot.includes('dateId:c.id,mode'));
+ assert.ok(questions.includes("$('quest-question-answer').hidden=!canAnswer"));assert.ok(questions.includes("phase!=='question_review'||!question.can_review"));assert.ok(pilot.includes('server.revision!==displayedRevision'));
+ assert.ok(html.includes('id="quest-question-answer-label"'));assert.ok(html.indexOf('id="quest-pilot-instructions"')<html.indexOf('id="quest-schedule-heading"'));
 });

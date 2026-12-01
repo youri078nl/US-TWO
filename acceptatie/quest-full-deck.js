@@ -24,6 +24,7 @@
  }
 
  const publicCardURL=i=>PUBLIC_CARD_ROOT+nameOf(i);
+ const artFor=id=>{const i=cards.findIndex(c=>!c.superdate&&c.id===id);return i<0?'':publicCardURL(i);};
  const cardArtError=img=>{img.hidden=true;img.removeAttribute('src');};
  const nameOf=i=>i<240?('US_TWO_W'+(Math.floor(i/40)+1)+'_'+String(i%40+1).padStart(2,'0')+'.jpg'):'US_TWO_SUPERDATE_'+String(i-239).padStart(2,'0')+'.jpg';
  const u16=(dv,n)=>dv.getUint16(n,true),u32=(dv,n)=>dv.getUint32(n,true);
@@ -175,13 +176,12 @@
    pic.hidden=false;
    $('quest-current-card-art-status').textContent='Goedgekeurde 2D-kaart, privé opgeslagen op dit toestel.';
   }else{
-   clearActiveImage();
+   if(activeImageURL||activeImageIndex!==idx){clearActiveImage();activeImageIndex=idx;}
    pic.onerror=()=>{cardArtError(pic);$('quest-current-card-art-status').textContent='Illustratie nog niet online beschikbaar.';};
    pic.onload=()=>{$('quest-current-card-art-status').textContent='Originele US TWO-kaart automatisch geladen.';};
    if(hostedArtworkReady){
-    if(pic.getAttribute('src')!==publicURL)pic.src=publicURL;
+    if(pic.getAttribute('src')!==publicURL){$('quest-current-card-art-status').textContent='Kaartillustratie laden…';pic.src=publicURL;}
     pic.alt='Originele US TWO-opdrachtkaart: '+card.title;pic.hidden=false;
-    $('quest-current-card-art-status').textContent='Kaartillustratie laden…';
    }else{
     $('quest-current-card-art-status').textContent=hostedArtworkChecked?
       'De originele illustraties zijn nog niet op de website gepubliceerd.':'Kaartillustraties controleren…';
@@ -329,6 +329,6 @@
   window.addEventListener('us-two-quest-game-open',showReveal);
   window.addEventListener('us-two-session-cleared',clear);
  }
- window.USTwoFullDeck=Object.freeze({update,clear,move,parseZIP,get cards(){return cards;}});
+ window.USTwoFullDeck=Object.freeze({update,clear,move,parseZIP,artFor,get cards(){return cards;}});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

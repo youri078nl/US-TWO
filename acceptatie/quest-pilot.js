@@ -35,6 +35,27 @@
     queueFor=key;
     return queue;
   }
+  function renderCatalogChoices(){
+    for(let i=0;i<3;i++){
+      const button=$('quest-pilot-option-'+i),c=catalogChoices[i];
+      if(!button)continue;
+      button.hidden=!c;
+      if(!c){delete button.dataset.cardId;button.textContent='Geen voorstel';continue;}
+      if(button.dataset.cardId===c.id&&button.querySelector('strong'))continue;
+      button.dataset.cardId=c.id;
+      const title=document.createElement('strong');title.textContent=c.title;
+      const meta=document.createElement('span');meta.className='quest-option-meta';
+      meta.textContent=(c.estimated_cost_eur===0?'Gratis':'Circa €'+c.estimated_cost_eur)+' · '+Number(c.reward_steps||0)+' stappen · '+Number(c.minutes||0)+' min';
+      const brief=document.createElement('span');brief.className='quest-option-brief';brief.textContent=c.brief||'';
+      const action=document.createElement('span');action.className='quest-option-action';action.textContent='Kies deze opdracht';
+      const copy=document.createElement('span');copy.className='quest-option-copy';copy.append(title,meta,brief,action);
+      const url=window.USTwoFullDeck?.artFor?.(c.id);
+      if(url){
+        const art=document.createElement('img');art.src=url;art.alt='';art.loading='lazy';
+        art.addEventListener('error',()=>art.remove(),{once:true});button.replaceChildren(art,copy);
+      }else button.replaceChildren(copy);
+    }
+  }
   function status(state, items, blocked) {
     if(!state?.paired){text('quest-pilot-status','Nog niet gekoppeld.');
       if($('quest-task-phase'))$('quest-task-phase').hidden=true;
@@ -79,6 +100,7 @@
     $('quest-pilot-resolve').disabled=!conflict||items.length!==1||items[0]?.type!=='quest_action';
     const canChoose=state.initialized&&state.phase==='choose'&&state.turn_user===window.USTwoQuestPilotBridge?.identity()?.userId&&!items.length&&!blocked;
     $('quest-pilot-load-catalog').disabled=!canChoose;
+    renderCatalogChoices();
     for(let i=0;i<3;i++)$('quest-pilot-option-'+i).disabled=!canChoose||!catalogChoices[i]||state.world_index!==catalogWorld||$('quest-pilot-mode').value!==catalogMode||$('quest-pilot-budget').value!==catalogBudget;
 
     const active=Boolean(state.initialized)&&items.length===0&&!blocked;
@@ -267,7 +289,7 @@
       await fn();
       // A read-only refresh already fetched the canonical status; never query twice.
       if(fn!==refresh)await refresh();
-      text('quest-pilot-message','Verbinding en lokale opslag gecontroleerd.');
+      // Keep specific feedback from the action (including empty catalog results).
     }
     catch(e){
       showSuper([],true,'read_failed');
@@ -419,11 +441,8 @@
       if(catalogChoices.length)catalogPage=(catalogPage+1)%10001;
       catalogWorld=fresh.world_index;catalogMode=mode;catalogBudget=budgetRaw;
       text('quest-pilot-load-catalog',catalogChoices.length?'Toon drie andere voorstellen':'Toon drie voorstellen');
-      for(let i=0;i<3;i++){
-        const c=catalogChoices[i];
-        text('quest-pilot-option-'+i,c?c.title+' · '+(c.estimated_cost_eur===0?'gratis':('circa €'+c.estimated_cost_eur))+' · '+Number(c.reward_steps||0)+' stappen · '+Number(c.minutes||0)+' minuten':'Geen voorstel');
-        $('quest-pilot-option-'+i).disabled=!c;
-      }
+      renderCatalogChoices();
+      for(let i=0;i<3;i++)$('quest-pilot-option-'+i).disabled=!catalogChoices[i];
       text('quest-pilot-message',catalogChoices.length? 'Kies één van de serveropdrachten. Je partner moet goedkeuren.':'Geen beschikbare opdrachten voor deze speelvorm.');
     }));
     for(let i=0;i<3;i++){
@@ -591,13 +610,15 @@
     text('quest-pilot-message','Proefintegratie. Tik op Serverstatus ophalen wanneer je bent ingelogd.');
   }
   window.USTwoQuestionActions=Object.freeze({
-    send:async(payload)=>{
+    send:async(payload,displayedRevision)=>{
       const who=identity(),q=await ensureQueue(),local=await q.state();
       if(local.items.length||local.blocked)
         throw Error('Eerst de bestaande offline wachtrij oplossen.');
       const server=await window.USTwoQuestPilotBridge.read();
       if(!server?.paired||!server.initialized||!Number.isSafeInteger(server.revision))
         throw Error('Geen bevestigde gezamenlijke spelstand.');
+      if(server.revision!==displayedRevision)throw Error('De vraag is gewijzigd. Ververs de spelstand.');
+      if(identity().userId!==who.userId||identity().coupleId!==who.coupleId)throw Error('De gekoppelde account is gewijzigd.');
       if(!['category','submit','approve','reject','skip','cancel'].includes(payload?.action))
         throw Error('Onbekende vragenactie.');
       if(!window.confirm||!who.paired)throw Error('Gekoppelde account vereist.');

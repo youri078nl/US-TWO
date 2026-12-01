@@ -530,3 +530,16 @@ body:has(#bottom-nav [data-tab="game"][data-game-view="board"].active) #bottom-n
 #quest-pilot .quest-board-location-overlay button{pointer-events:auto;min-height:42px;padding:6px 4px;margin:0;font-size:12px;background:#21172dee;border:1px solid #cfa876;border-radius:12px;color:#ffe6bd}
 #quest-board-stage:has(.quest-world-art[data-world-image-applied="themed"]) #quest-board-hitmap,#quest-board-stage:has(.quest-world-art[data-world-image-applied="themed"]) .quest-board-hitmap{display:none}
 #quest-board-loading:has(button:focus-visible){outline:2px solid #ffe4a8;outline-offset:-2px}
+
+/* rc.3: approved card art and readable live controls. */
+#quest-pilot-options button:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px;background:linear-gradient(145deg,#39243b,#21172c);border:1px solid #d6ad7366;color:#ffedcf;white-space:normal}
+#quest-pilot-options button img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:10px;background:#1a1424}
+.quest-option-copy{display:grid;gap:6px;min-width:0}.quest-option-copy strong{font-size:1.12rem;color:#ffe1a3}.quest-option-meta{font-size:.82rem;color:#e7c28c}.quest-option-brief{font-weight:400;line-height:1.5}.quest-option-action{font-size:.86rem;color:#ffdc9b;text-align:right}
+#quest-pilot-instructions{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#ffeed9;padding:12px;border:1px solid #b9935f66;border-radius:12px;margin:10px 0}
+#quest-pilot[data-phase="choose"] #quest-pilot-instructions,#quest-pilot[data-phase="setup"] #quest-pilot-instructions{display:none}
+.quest-current-card-picture{aspect-ratio:16/9;min-height:0}
+#quest-question-panel .quest-question-card:not([hidden]){display:grid;gap:8px;border:1px solid #c8a878;border-radius:18px;padding:12px;background:radial-gradient(ellipse at top,#50334e,#21182c 70%,#141120)}
+#quest-question-panel .quest-question-art{width:100%;max-height:230px;object-fit:contain;border-radius:10px}
+#quest-question-panel .quest-question-prompt{font-size:clamp(18px,4.6vw,23px);line-height:1.45;overflow-wrap:anywhere}
+#quest-pilot[data-phase="question"] #quest-pilot-catalog,#quest-pilot[data-phase="question_review"] #quest-pilot-catalog{display:none}
+#quest-pilot[data-can-choose="false"] #quest-pilot-options button:disabled{opacity:.55}

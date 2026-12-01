@@ -12,8 +12,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=100rc2">
-  <link rel="stylesheet" href="./quest-board.css?v=100rc2">
+  <link rel="stylesheet" href="./styles.css?v=100rc3">
+  <link rel="stylesheet" href="./quest-board.css?v=100rc3">
   <title>US TWO | Samen op avontuur</title>
 
 </head>
@@ -318,6 +318,7 @@
                 <div class="quest-current-card-copy"><p class="eyebrow" id="quest-current-card-meta"></p><h4 id="quest-current-card-title"></h4><p id="quest-current-card-art-status" class="muted" role="status"></p></div>
               </div>
             </section>
+            <p id="quest-pilot-instructions" class="quest-instructions" aria-live="polite">De opdrachtinstructies verschijnen zodra jullie een opdracht hebben gekozen.</p>
             <section class="stack" aria-labelledby="quest-schedule-heading">
               <h4 id="quest-schedule-heading">Date samen plannen</h4>
               <p id="quest-pilot-schedule-status" class="muted" role="status" aria-live="polite">Geen datum geladen.</p>
@@ -340,13 +341,13 @@
                 <button id="quest-card-reveal-continue" type="button" class="primary-btn">Accepteren</button>
               </div>
             </div>
-            <p id="quest-pilot-instructions" class="muted" aria-live="polite">De opdrachtinstructies verschijnen zodra jullie een opdracht hebben gekozen.</p>
+            
             <section id="quest-question-panel" class="quest-question-panel stack" aria-label="Om de beurt vragen beantwoorden" hidden>
               <h4>Jullie vragenronde</h4>
               <p class="muted">Eén gezamenlijke spelstand. Alleen na goedkeuring door je partner verdienen jullie 3 of 5 stappen. Geen dobbelsteen.</p>
               <p id="quest-question-status" role="status" aria-live="polite">Vragenstand ophalen…</p>
               <div id="quest-question-turn-indicator" class="quest-question-turn-indicator" role="status" aria-live="polite" hidden></div>
-              <label for="quest-question-category">Kies een categorie</label>
+              <label id="quest-question-category-label" for="quest-question-category">Kies een categorie</label>
               <select id="quest-question-category" disabled></select>
               <button id="quest-question-start" type="button" class="secondary-btn" disabled>Start deze vraag</button>
               <div id="quest-question-card" class="quest-question-card" hidden>
@@ -358,7 +359,7 @@
                 </div>
               </div>
               <p id="quest-question-received" class="quest-question-answer" hidden></p>
-              <label for="quest-question-answer">Jouw antwoord</label>
+              <label id="quest-question-answer-label" for="quest-question-answer" hidden>Jouw antwoord</label>
               <textarea id="quest-question-answer" rows="3" maxlength="1500" placeholder="Typ jouw antwoord voor je partner" disabled hidden></textarea>
               <div class="buttons">
                 <button id="quest-question-submit" type="button" class="secondary-btn" disabled hidden>Antwoord versturen</button>
@@ -557,25 +558,25 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="update-bar" class="update-bar hidden" role="status"><span>Een nieuwe versie van US TWO staat klaar.</span><button id="apply-update" type="button">Bijwerken</button></div>
-  <script src="./us-two-offline.js?v=100rc2" defer></script>
-   <script type="module" src="./app.js?v=100rc2"></script>
-   <script src="./quest-catalog.js?v=100rc2" defer></script>
-   <script src="./quest-board.js?v=100rc2" defer></script>
-   <script src="./quest-board-interactions.js?v=100rc2" defer></script>
-   <script src="./quest-pose-archive.js?v=100rc2" defer></script>
-   <script src="./quest-poses.js?v=100rc2" defer></script>
-   <script src="./quest-cinematics.js?v=100rc2" defer></script>
-   <script src="./quest-calendar-ics.js?v=100rc2" defer></script>
-   <script src="./quest-card-data.js?v=100rc2" defer></script>
-   <script src="./quest-card-archive.js?v=100rc2" defer></script>
-   <script src="./quest-card-gallery.js?v=100rc2" defer></script>
-   <script src="./quest-full-deck.js?v=100rc2" defer></script>
-   <script src="./quest-sounds.js?v=100rc2" defer></script>
-   <script src="./quest-pilot.js?v=100rc2" defer></script>
-   <script src="./quest-adult-consent.js?v=100rc2" defer></script>
-   <script src="./quest-questions.js?v=100rc2" defer></script>
-   <script src="./quest-date-browser.js?v=100rc2" defer></script>
+  <script src="./us-two-offline.js?v=100rc3" defer></script>
+   <script type="module" src="./app.js?v=100rc3"></script>
+   <script src="./quest-catalog.js?v=100rc3" defer></script>
+   <script src="./quest-board.js?v=100rc3" defer></script>
+   <script src="./quest-board-interactions.js?v=100rc3" defer></script>
+   <script src="./quest-pose-archive.js?v=100rc3" defer></script>
+   <script src="./quest-poses.js?v=100rc3" defer></script>
+   <script src="./quest-cinematics.js?v=100rc3" defer></script>
+   <script src="./quest-calendar-ics.js?v=100rc3" defer></script>
+   <script src="./quest-card-data.js?v=100rc3" defer></script>
+   <script src="./quest-card-archive.js?v=100rc3" defer></script>
+   <script src="./quest-card-gallery.js?v=100rc3" defer></script>
+   <script src="./quest-full-deck.js?v=100rc3" defer></script>
+   <script src="./quest-sounds.js?v=100rc3" defer></script>
+   <script src="./quest-pilot.js?v=100rc3" defer></script>
+   <script src="./quest-adult-consent.js?v=100rc3" defer></script>
+   <script src="./quest-questions.js?v=100rc3" defer></script>
+   <script src="./quest-date-browser.js?v=100rc3" defer></script>
 
-<script src="./quest-world-images.js?v=100rc2" defer></script>
+<script src="./quest-world-images.js?v=100rc3" defer></script>
 </body>
 </html>

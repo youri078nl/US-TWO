@@ -88,7 +88,7 @@
   const erotiek=$('quest-question-category')?.value==='Erotiek';
   const adultActive=window.USTwoAdultConsentActive===true;
   $('quest-question-start').disabled=!(available&&phase==='idle'&&source.phase==='choose'&&myTurn&&(!erotiek||adultActive));
-  $('quest-question-category').disabled=!(available&&phase==='idle');
+  $('quest-question-category').disabled=!(available&&phase==='idle'&&source.phase==='choose'&&myTurn);
   $('quest-question-submit').disabled=!(available&&phase==='question'&&myTurn);
   $('quest-question-skip').disabled=!(available&&phase==='question'&&myTurn);
   $('quest-question-cancel').disabled=!(available&&phase==='question'&&myTurn);
@@ -105,13 +105,18 @@
   text('quest-question-received',phase==='question_review'
    ? 'Antwoord van je partner: '+String(question.answer||''):'' );
   $('quest-question-received').hidden=phase!=='question_review';
-  $('quest-question-answer').hidden=phase!=='question';
-  $('quest-question-start').hidden=phase!=='idle';
-  $('quest-question-category').hidden=phase!=='idle';
+  const canAnswer=phase==='question'&&myTurn;
+  const canPick=phase==='idle'&&source.phase==='choose'&&myTurn;
+  $('quest-question-answer').hidden=!canAnswer;
+  $('quest-question-start').hidden=!canPick;
+  $('quest-question-category').hidden=!canPick;
+  const categoryLabel=$('quest-question-category-label'),answerLabel=$('quest-question-answer-label');
+  if(categoryLabel)categoryLabel.hidden=!canPick;
+  if(answerLabel)answerLabel.hidden=!canAnswer;
   for(const id of ['quest-question-submit','quest-question-skip','quest-question-cancel'])
-   $(id).hidden=phase!=='question';
+   $(id).hidden=!canAnswer;
   for(const id of ['quest-question-approve','quest-question-reject'])
-   $(id).hidden=phase!=='question_review';
+   $(id).hidden=phase!=='question_review'||!question.can_review;
   if(!ok)show('Vragenstand ophalen. Geen acties mogelijk zonder bevestigde serverrevisie.');
   else if(phase==='idle')show(source.phase==='choose'
     ? myTurn?'Jij bent aan de beurt. Kies een vraagcategorie.':'Je partner is aan de beurt.'
@@ -149,6 +154,7 @@
    const result=await call('us_quest_question_state',{});
    if(n!==serial||key!==identityKey)return;
    if(result.error||!result.data?.paired)throw Error('Vragenserver niet beschikbaar.');
+   if(result.data.phase==='idle'||(question?.prompt&&question.prompt!==result.data.prompt))$('quest-question-answer').value='';
    question=result.data;render();
   }catch(_e){
    if(n===serial){question=null;render();show('Vragen kunnen nu niet veilig worden geladen. Probeer verversen.');}
@@ -177,15 +183,16 @@
     cancel:'Deze vraag annuleren zonder stappen of beurtwisseling?'
   };
   if(!window.confirm(confirms[action]))return;
-  loading=true;render();
+  const displayedRevision=source.revision,actionKey=identityKey;
+  let actionError='';loading=true;render();
   try{
    if(typeof window.USTwoQuestionActions?.send!=='function')throw Error('Offline-verbinding niet geladen.');
    await window.USTwoQuestionActions.send({action,...(action==='category'?{category}:{}),
-     ...(action==='submit'?{answer}:{})});
-   if(action==='submit')$('quest-question-answer').value='';
+     ...(action==='submit'?{answer}:{})},displayedRevision);
+   if(action==='submit'&&identityKey===actionKey)$('quest-question-answer').value='';
    // The shared outbox bridge already refreshed the canonical server state.
-  }catch(e){show('Actie niet voltooid: '+String(e?.message||e).slice(0,180));}
-  finally{loading=false;render();}
+  }catch(e){actionError='Actie niet voltooid: '+String(e?.message||e).slice(0,180);}
+  finally{if(identityKey===actionKey){loading=false;render();if(actionError)show(actionError);}}
  }
  function bind(){
   const panel=$('quest-question-panel');
